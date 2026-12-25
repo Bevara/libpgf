@@ -1,7 +1,7 @@
 /*
- *  Two C++ runtime symbols that libpgf references and no solver exports. A
+ *  C++ runtime symbols that libpgf references and not every solver exports. A
  *  side module whose imports are not all resolved never instantiates at all -
- *  the filter simply never registers - so both have to be defined here.
+ *  the filter simply never registers - so they are defined here.
  *  libcharls and libape carry the same pair of workarounds.
  */
 
@@ -10,6 +10,12 @@
 #include <cstdlib>
 #include <stdlib.h>
 #include <new>
+
+/* The object that new(std::nothrow) names. It is data, so it has to be resolved
+ * when the module is loaded, and the minimal solvers do not export it: without
+ * a definition here the module does not load on them, unless the optimiser
+ * happens to drop the reference. */
+const std::nothrow_t std::nothrow{};
 
 /* libpgf allocates its subband buffers with new(std::nothrow)[] and checks the
  * result, which is exactly the contract implemented here. */
